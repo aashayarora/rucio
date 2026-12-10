@@ -146,6 +146,7 @@ class RseAttr:
     RESTRICTED_WRITE = 'restricted_write'
     RULE_APPROVERS = 'rule_approvers'
     S3_URL_STYLE = 's3_url_style'
+    SENSE_ENDPOINTS = 'sense_endpoints'
     SIGN_URL = 'sign_url'
     SIMULATE_MULTIRANGE = 'simulate_multirange'
     SITE = 'site'
@@ -195,6 +196,7 @@ RSE_ATTRS_STR = Literal[
     'qbittorrent_management_address'
     'rule_approvers',
     's3_url_style',
+    'sense_endpoints',
     'simulate_multirange',
     'site',
     'source_for_total_space',

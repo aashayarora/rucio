@@ -23,7 +23,7 @@ from rucio.daemons.atropos import atropos
 from rucio.daemons.automatix import automatix
 from rucio.daemons.badreplicas import minos, minos_temporary_expiration, necromancer
 from rucio.daemons.cache import consumer
-from rucio.daemons.conveyor import finisher, poller, preparer, receiver, stager, submitter, throttler
+from rucio.daemons.conveyor import circuit_receiver, finisher, poller, preparer, receiver, stager, submitter, throttler
 from rucio.daemons.follower import follower
 from rucio.daemons.hermes import hermes
 from rucio.daemons.judge import cleaner, evaluator, injector, repairer
@@ -46,6 +46,7 @@ DAEMONS = [
     finisher,
     poller,
     receiver,
+    circuit_receiver,
     stager,
     submitter,
     throttler,

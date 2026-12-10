@@ -1321,7 +1321,8 @@ def archive_request(
                                              estimated_at=req['estimated_at'],
                                              transferred_at=req['transferred_at'],
                                              estimated_transferred_at=req['estimated_transferred_at'],
-                                             transfertool=req['transfertool'])
+                                             transfertool=req['transfertool'],
+                                             circuit_id=req['circuit_id'])
         hist_request.save(session=session)
         try:
             time_diff = req['updated_at'] - req['created_at']

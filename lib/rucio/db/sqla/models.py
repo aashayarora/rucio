@@ -36,6 +36,7 @@ from rucio.db.sqla.constants import (
     AccountType,
     BadFilesStatus,
     BadPFNStatus,
+    CircuitState,
     DIDAvailability,
     DIDReEvaluation,
     DIDType,
@@ -1445,6 +1446,7 @@ class Request(BASE, ModelBase):
     last_processed_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
     priority: Mapped[Optional[int]] = mapped_column(Integer)
     transfertool: Mapped[Optional[str]] = mapped_column(String(64))
+    circuit_id: Mapped[Optional[str]] = mapped_column(GUID())
     _table_args = (PrimaryKeyConstraint('id', name='REQUESTS_PK'),
                    ForeignKeyConstraint(['scope', 'name'], ['dids.scope', 'dids.name'], name='REQUESTS_DID_FK'),
                    ForeignKeyConstraint(['dest_rse_id'], ['rses.id'], name='REQUESTS_RSES_FK'),
@@ -1457,6 +1459,42 @@ class Request(BASE, ModelBase):
                    Index('REQUESTS_EXTERNALID_UQ', 'external_id'),
                    Index('REQUESTS_DEST_RSE_ID_IDX', 'dest_rse_id'),
                    Index('REQUESTS_TYP_STA_TRA_ACT_IDX', 'request_type', 'state', 'transfertool', 'activity'))
+
+
+class TransferCircuit(BASE, ModelBase):
+    """
+    A network circuit (e.g. a SENSE path) provisioned for the transfers of one rule between two RSEs.
+
+    The row is created by Rucio when it asks the circuit provider for a circuit and is then
+    updated from the provider's messages. It is kept after the circuit is torn down, so that
+    requests_history.circuit_id keeps pointing at something.
+    """
+    __tablename__ = 'transfer_circuits'
+    id: Mapped[str] = mapped_column(GUID(), default=utils.generate_uuid)
+    rule_id: Mapped[str] = mapped_column(GUID())
+    src_rse_id: Mapped[str] = mapped_column(GUID())
+    dst_rse_id: Mapped[str] = mapped_column(GUID())
+    provider: Mapped[str] = mapped_column(String(64))
+    state: Mapped[CircuitState] = mapped_column(Enum(CircuitState, name='TRANSFER_CIRCUITS_STATE_CHK',
+                                                     create_constraint=True,
+                                                     values_callable=lambda obj: [e.value for e in obj]),
+                                                default=CircuitState.REQUESTED)
+    external_id: Mapped[Optional[str]] = mapped_column(String(255))
+    src_endpoint: Mapped[Optional[str]] = mapped_column(String(255))
+    dst_endpoint: Mapped[Optional[str]] = mapped_column(String(255))
+    bandwidth: Mapped[Optional[int]] = mapped_column(BigInteger)  # Mb/s
+    sequence: Mapped[int] = mapped_column(BigInteger, server_default='0')
+    err_msg: Mapped[Optional[str]] = mapped_column(String(4000))
+    expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+    _table_args = (PrimaryKeyConstraint('id', name='TRANSFER_CIRCUITS_PK'),
+                   ForeignKeyConstraint(['src_rse_id'], ['rses.id'], name='TRANSFER_CIRCUITS_SRC_RSE_FK'),
+                   ForeignKeyConstraint(['dst_rse_id'], ['rses.id'], name='TRANSFER_CIRCUITS_DST_RSE_FK'),
+                   CheckConstraint('RULE_ID IS NOT NULL', name='TRANSFER_CIRCUITS_RULE_ID_NN'),
+                   CheckConstraint('PROVIDER IS NOT NULL', name='TRANSFER_CIRCUITS_PROVIDER_NN'),
+                   CheckConstraint('STATE IS NOT NULL', name='TRANSFER_CIRCUITS_STATE_NN'),
+                   CheckConstraint('SEQUENCE IS NOT NULL', name='TRANSFER_CIRCUITS_SEQUENCE_NN'),
+                   Index('TRANSFER_CIRCUITS_RULE_IDX', 'rule_id', 'src_rse_id', 'dst_rse_id'),
+                   Index('TRANSFER_CIRCUITS_STATE_IDX', 'state', 'updated_at'))
 
 
 class TransferHop(BASE, ModelBase):
@@ -1518,6 +1556,7 @@ class RequestHistory(BASE, ModelBase):
     requested_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
     priority: Mapped[Optional[int]] = mapped_column(Integer)
     transfertool: Mapped[Optional[str]] = mapped_column(String(64))
+    circuit_id: Mapped[Optional[str]] = mapped_column(GUID())
     __mapper_args__ = {
         'primary_key': [id]  # Fake primary key for SQLA
     }

@@ -203,6 +203,24 @@ class SubscriptionState(Enum):
     BROKEN = 'B'
 
 
+class CircuitState(Enum):
+    """
+    Lifecycle of a network circuit (e.g. a SENSE path) provisioned for a rule.
+
+    REQUESTED: Rucio asked the circuit provider for it and has heard nothing back yet.
+    PROVISIONING: the provider accepted the request and is setting the circuit up.
+    ACTIVE: the circuit is up; transfers may use its endpoints until expires_at.
+    RELEASING: Rucio no longer needs the circuit and asked the provider to tear it down.
+    RELEASED and FAILED are terminal.
+    """
+    REQUESTED = 'R'
+    PROVISIONING = 'P'
+    ACTIVE = 'A'
+    RELEASING = 'L'
+    RELEASED = 'D'
+    FAILED = 'F'
+
+
 # class TransferLimitDirection(Enum):
 #     SOURCE = 'S'
 #     DESTINATION = 'D'

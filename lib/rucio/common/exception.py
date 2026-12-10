@@ -1303,3 +1303,14 @@ class OpenDataDuplicateRecordID(OpenDataError):
         super(OpenDataDuplicateRecordID, self).__init__(*args)
         self._message = f"Data identifier with the same Record ID ({record_id}) already exists in the open data catalog."
         self.error_code = 123
+
+
+class CircuitNotFound(RucioException):
+    """
+    Throws when a transfer circuit does not exist.
+    """
+
+    def __init__(self, *args):
+        super(CircuitNotFound, self).__init__(*args)
+        self._message = "Transfer circuit does not exist."
+        self.error_code = 124
